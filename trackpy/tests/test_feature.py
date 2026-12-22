@@ -48,6 +48,23 @@ class TestCosmask(StrictTestCase):
         assert actual[radius] == 0
 
 
+class TestCharacterize(StrictTestCase):
+    def test_scale_factor(self):
+        image = np.zeros((9, 9))
+        image[3:6, 4] = 1
+        image[4, 3:6] = 2
+        image[4, 4] = 3
+        coords = np.array([[4, 4]])
+        for radius in (2, (2, 3)):
+            expected = tp.feature.characterize(coords, image, radius)
+            actual = tp.feature.characterize(coords, image * 4, radius,
+                                             scale_factor=4)
+            self.assertEqual(set(actual), set(expected))
+            for key in expected:
+                assert_allclose(actual[key], expected[key], rtol=1e-6,
+                                err_msg=key)
+
+
 class OldMinmass(StrictTestCase):
     def check_skip(self):
         pass

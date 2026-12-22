@@ -668,7 +668,7 @@ def characterize(coords, image, radius, scale_factor=1.):
             continue
         rect = [slice(c - r, c + r + 1) for c, r in zip(coord, radius)]
         neighborhood = mask * image[tuple(rect)]
-        mass[feat] = neighborhood.sum() / scale_factor
+        mass[feat] = neighborhood.sum()
         signal[feat] = neighborhood.max() / scale_factor
         if isotropic:
             Rg[feat] = np.sqrt(np.sum(r_squared_mask(radius, ndim) *
@@ -684,7 +684,8 @@ def characterize(coords, image, radius, scale_factor=1.):
                                 np.sum(neighborhood * sinmask(radius)) ** 2)
             ecc[feat] /= (mass[feat] - neighborhood[radius] + 1e-6)
 
-    result = dict(mass=mass, signal=signal, ecc=ecc)
+    # size and ecc are scale-independent: only mass and signal are rescaled
+    result = dict(mass=mass / scale_factor, signal=signal, ecc=ecc)
     if isotropic:
         result['size'] = Rg
     else:
